@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, CalendarCheck, MapPin, Menu, Phone, X } from 'lucide-react'
-import { navItems, site } from '../../data/content'
+import { navItems } from '../../data/content'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useLockBodyScroll } from '../../hooks/useLockBodyScroll'
 import { useScrolled } from '../../hooks/useScrolled'
@@ -186,7 +186,6 @@ function MobileMenu({ open, onClose }: MobileMenuProps) {
                 <span className="text-xs">Telefone fictício</span>
               </span>
             </p>
-            <p className="pt-1 text-xs">{site.disclaimer}</p>
           </div>
         </div>
       </nav>
