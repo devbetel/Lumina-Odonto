@@ -1,0 +1,410 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------
+   Tema da Lumina — paleta, tipografia, sombras e curvas de animação
+   --------------------------------------------------------------------------- */
+@theme {
+  --font-display: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-bg: #faf9f6;
+  --color-ink: #111827;
+  --color-ink-soft: #374151;
+  --color-primary: #0f4c4a;
+  --color-primary-hover: #0b3b39;
+  --color-primary-soft: #e4efec;
+  --color-mint: #a7f3d0;
+  --color-mint-strong: #2f9e7a;
+  --color-sand: #e7e0d5;
+  --color-sand-50: #f4efe7;
+  --color-sand-dark: #cfc5b4;
+  --color-gray: #6b7280;
+  --color-gray-dark: #59616f;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+
+  --shadow-soft: 0 32px 64px -28px rgba(17, 24, 39, 0.22), 0 12px 24px -16px rgba(15, 76, 74, 0.12);
+  --shadow-card: 0 20px 44px -32px rgba(17, 24, 39, 0.28), 0 2px 6px -2px rgba(17, 24, 39, 0.05);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --header-height: 68px;
+  color-scheme: light;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-height: 80px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-height) + 1.25rem);
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100svh;
+    overflow-x: clip;
+    background-color: var(--color-bg);
+    color: var(--color-ink-soft);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.7;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-mint);
+    color: var(--color-primary);
+  }
+
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Marca, fundos e acabamento
+   --------------------------------------------------------------------------- */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: var(--shadow-soft);
+  transform: translateY(-180%);
+  transition: transform 0.3s var(--ease-out-soft);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline-color: var(--color-mint);
+}
+
+/* Fallback em gradiente do hero: sempre renderizado, inclusive no mobile. */
+.hero-backdrop {
+  background:
+    radial-gradient(56% 52% at 84% 6%, rgba(167, 243, 208, 0.55) 0%, rgba(167, 243, 208, 0) 70%),
+    radial-gradient(46% 46% at 6% 24%, rgba(231, 224, 213, 0.8) 0%, rgba(231, 224, 213, 0) 72%),
+    radial-gradient(70% 55% at 50% 100%, rgba(250, 249, 246, 0.96) 0%, rgba(250, 249, 246, 0) 72%),
+    linear-gradient(180deg, #eef5f1 0%, #f8f6f1 48%, var(--color-bg) 100%);
+}
+
+/* Fallback em gradiente do CTA final: sempre renderizado sob a Aurora. */
+.cta-backdrop {
+  background:
+    radial-gradient(60% 85% at 12% 0%, rgba(167, 243, 208, 0.34) 0%, rgba(167, 243, 208, 0) 66%),
+    radial-gradient(52% 75% at 90% 100%, rgba(45, 212, 191, 0.26) 0%, rgba(45, 212, 191, 0) 70%),
+    linear-gradient(135deg, #0f4c4a 0%, #0b3a38 55%, #0f4c4a 100%);
+}
+
+.link-underline {
+  padding-bottom: 0.18em;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition:
+    background-size 0.35s var(--ease-out-soft),
+    color 0.3s ease;
+}
+
+.link-underline:hover,
+.link-underline:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* ---------------------------------------------------------------------------
+   React Bits adaptados (CSS puro, sem dependências pesadas)
+   --------------------------------------------------------------------------- */
+
+/* AnimatedContent — revelação por deslocamento/escala/opacidade via IntersectionObserver */
+.animated-content {
+  opacity: 0;
+  transform: translate3d(var(--ac-x, 0px), var(--ac-y, 28px), 0) scale(var(--ac-scale, 1));
+  filter: blur(var(--ac-blur, 0px));
+  transition:
+    opacity var(--ac-duration, 750ms) var(--ease-out-soft) var(--ac-delay, 0ms),
+    transform var(--ac-duration, 750ms) var(--ease-out-soft) var(--ac-delay, 0ms),
+    filter var(--ac-duration, 750ms) var(--ease-out-soft) var(--ac-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.animated-content.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+}
+
+/* BlurText — palavras surgem desfocadas e entram em foco */
+@keyframes blur-word-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translate3d(0, 0.34em, 0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.blur-word {
+  display: inline-block;
+  opacity: 0;
+  animation: blur-word-in 0.85s var(--ease-out-soft) both;
+  animation-delay: calc(var(--bt-delay, 0ms) + 120ms);
+  will-change: opacity, transform, filter;
+}
+
+.blur-word--highlight {
+  padding-right: 0.03em;
+  color: var(--color-primary);
+  font-style: italic;
+  font-weight: 500;
+  background-image: linear-gradient(
+    to top,
+    rgba(167, 243, 208, 0.8) 0,
+    rgba(167, 243, 208, 0.8) 0.2em,
+    transparent 0.2em
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   Cards com holofote (tratamentos)
+   --------------------------------------------------------------------------- */
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    340px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    rgba(167, 243, 208, 0.42),
+    rgba(167, 243, 208, 0) 68%
+  );
+  transition: opacity 0.45s var(--ease-out-soft);
+}
+
+.spotlight-card:hover::before,
+.spotlight-card:focus-within::before {
+  opacity: 1;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------------------------------------------------------------------------
+   FAQ — acordeão com altura animada (grid-template-rows)
+   --------------------------------------------------------------------------- */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.42s var(--ease-out-soft);
+}
+
+.faq-panel.is-open {
+  grid-template-rows: 1fr;
+}
+
+.faq-panel > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------------------
+   Overlays: menu mobile e modais
+   --------------------------------------------------------------------------- */
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.menu-overlay {
+  animation: menu-in 0.38s var(--ease-out-soft) both;
+}
+
+.modal-overlay {
+  animation: overlay-in 0.25s ease-out both;
+}
+
+.modal-panel {
+  animation: modal-in 0.42s var(--ease-out-soft) both;
+}
+
+/* Pulso do marcador no mapa ilustrativo */
+@keyframes map-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.6;
+  }
+  70%,
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.map-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: map-pulse 3.2s ease-out infinite;
+}
+
+/* Rótulos do mapa: quando o bloco é estreito (coluna lateral no desktop ou
+   tela de celular), os textos essenciais crescem e os secundários somem. */
+.map-art {
+  container-type: inline-size;
+}
+
+@container (max-width: 520px) {
+  .map-art .map-label-moema {
+    font-size: 40px;
+  }
+
+  .map-art .map-label-city,
+  .map-art .map-label-park {
+    display: none;
+  }
+
+  .map-art .map-label-avenue {
+    font-size: 20px;
+    letter-spacing: 0.6px;
+  }
+
+  .map-art .map-label-metro {
+    font-size: 19px;
+    letter-spacing: 0.3px;
+  }
+
+  .map-art .map-label-clinic {
+    font-size: 28px;
+  }
+
+  .map-art .map-label-clinic-sub {
+    font-size: 15px;
+    letter-spacing: 1.2px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Acessibilidade: prefers-reduced-motion
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Garante que nada fique invisível ou deslocado quando o AOS é desligado */
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .animated-content {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
+  .blur-word {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .spotlight-card::before {
+    display: none;
+  }
+}
